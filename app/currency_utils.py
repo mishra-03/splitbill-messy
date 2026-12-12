@@ -1,6 +1,6 @@
+import math
 import re
-from decimal import Decimal, InvalidOperation
-
+from decimal import Decimal
 
 MONEY_PATTERN = re.compile(r"^\d+\.\d{2}$")
 
@@ -11,13 +11,13 @@ def to_float(value):
     value = value.strip()
     if not MONEY_PATTERN.fullmatch(value):
         raise ValueError("amount")
-    try:
-        amount = Decimal(value)
-    except InvalidOperation:
-        raise ValueError("amount")
+    amount = Decimal(value)
     if amount <= 0:
         raise ValueError("amount")
-    return float(amount)
+    converted = float(amount)
+    if not math.isfinite(converted):
+        raise ValueError("amount")
+    return converted
 
 
 def round_rupees(value):
@@ -27,7 +27,4 @@ def round_rupees(value):
 
 
 def as_money(value):
-    # Sometimes a string, sometimes a float. Callers guess.
-    if isinstance(value, str):
-        return f"{round_rupees(value):.2f}"
-    return round(value, 2)
+    return f"{round_rupees(value):.2f}"

@@ -9,10 +9,19 @@ def swallow(fn):
         try:
             return fn(*args, **kwargs)
         except LookupError:
-            return JSONResponse(status_code=404, content={"detail": "missing"})
+            return JSONResponse(
+                status_code=404,
+                content={"detail": "missing"},
+            )
         except (ValueError, TypeError):
-            return JSONResponse(status_code=422, content={"detail": "invalid"})
+            return JSONResponse(
+                status_code=422,
+                content={"detail": "invalid"},
+            )
         except Exception:
-            return JSONResponse(status_code=500, content={"detail": "something broke"})
+            return JSONResponse(
+                status_code=500,
+                content={"detail": "something broke"},
+            )
 
     return inner
