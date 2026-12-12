@@ -1,11 +1,29 @@
+import re
+from decimal import Decimal, InvalidOperation
+
+
+MONEY_PATTERN = re.compile(r"^\d+\.\d{2}$")
+
+
 def to_float(value):
-    if isinstance(value, str):
-        value = value.strip().replace("Rs", "").replace("₹", "")
-    return float(value)
+    if not isinstance(value, str):
+        raise ValueError("amount")
+    value = value.strip()
+    if not MONEY_PATTERN.fullmatch(value):
+        raise ValueError("amount")
+    try:
+        amount = Decimal(value)
+    except InvalidOperation:
+        raise ValueError("amount")
+    if amount <= 0:
+        raise ValueError("amount")
+    return float(amount)
 
 
 def round_rupees(value):
-    return round(to_float(value), 2)
+    if isinstance(value, str):
+        value = to_float(value)
+    return round(value, 2)
 
 
 def as_money(value):
